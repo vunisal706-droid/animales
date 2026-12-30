@@ -280,17 +280,22 @@
 
         // ============ Personaje: Capitulín estilo cartoon ============
         // Dibujado alrededor del origen; ocupa aprox -16..16 en X, -20..36 en Y
-        const CAPI3 = { ok: false, im: new Image() };
-        CAPI3.im.onload = () => { CAPI3.ok = true; document.querySelectorAll('canvas').forEach(c => c._capi && c._capi()); };
-        CAPI3.im.src = 'img/capi.webp?v=1';
+        // Capitulín y sus trajes: una hoja de imágenes por traje
+        const CAPI3 = {};
+        [['default', 'capi'], ['estrella', 'capi-estrella'], ['galactico', 'capi-galactico'], ['campeon', 'capi-campeon']].forEach(([id, f]) => {
+          const h = CAPI3[id] = { ok: false, im: new Image() };
+          h.im.onload = () => { h.ok = true; document.querySelectorAll('canvas').forEach(c => c._capi && c._capi()); };
+          h.im.src = `img/${f}.webp?v=1`;
+        });
         let capiPaso = 0, capiQuieto = 0;
         const drawCharacter = (ctx, x, y, costume, scale = 1, opts = {}) => {
           const { facing = 1, walk = 0, jumping = false } = opts;
-          if (costume === 'default' && CAPI3.ok) {
+          const hoja = CAPI3[costume];
+          if (hoja && hoja.ok) {
             const t = Date.now(); if (walk !== capiPaso) capiQuieto = t; capiPaso = walk;
             const f = jumping ? 10 : walk && t - capiQuieto < 90 ? 2 + Math.floor(walk / 0.7) % 8 : (t % 3600 < 140 ? 1 : 0), k = scale * 62 / 280;
             ctx.save(); ctx.translate(x, y + 36 * scale); ctx.scale(facing, 1);
-            ctx.drawImage(CAPI3.im, f * 200, 0, 200, 304, -96 * k, -298 * k, 200 * k, 304 * k); ctx.restore(); return;
+            ctx.drawImage(hoja.im, f * 200, 0, 200, 304, -96 * k, -298 * k, 200 * k, 304 * k); ctx.restore(); return;
           }
           ctx.save();
           ctx.translate(x, y);
@@ -1143,6 +1148,9 @@
 
           const costumes = [
             { id: 'default',    name: 'Capitulín',       price: 0 },
+            { id: 'estrella',   name: 'Estrella',        price: 5 },
+            { id: 'galactico',  name: 'Galáctico',       price: 5 },
+            { id: 'campeon',    name: 'Campeón',         price: 5 },
             { id: 'superman',   name: 'Superman',        price: 5 },
             { id: 'spiderman',  name: 'Spiderman',       price: 5 },
             { id: 'hulk',       name: 'Hulk',            price: 5 },
@@ -1668,7 +1676,7 @@
                     🦁 Animales liberados: <strong>{totalAnimalsFreed}</strong>
                   </p>
                   <p style={{ fontSize: 'clamp(1.2rem, 4vw, 1.7rem)', margin: '16px 0', color: 'var(--color-text)' }}>
-                    🎭 Trajes: <strong>{ownedCostumes.length}/8</strong>
+                    🎭 Trajes: <strong>{ownedCostumes.length}/{costumes.length}</strong>
                   </p>
                   <p style={{ fontSize: 'clamp(1.2rem, 4vw, 1.7rem)', margin: '16px 0', color: 'var(--color-text)' }}>
                     🪙 Monedas: <strong>{coins}</strong>
@@ -1735,7 +1743,7 @@
                           ref={el => {
                             if (el) {
                               const c = el.getContext('2d');
-                              (el._capi = () => { c.clearRect(0, 0, 90, 100); const d = costume.id === 'default'; drawCharacter(c, 45, d ? 44 : 40, costume.id, d ? 1.5 : 1.9, { facing: 1, walk: 0, jumping: false }); })();
+                              (el._capi = () => { c.clearRect(0, 0, 90, 100); const d = !!CAPI3[costume.id]; drawCharacter(c, 45, d ? 44 : 40, costume.id, d ? 1.5 : 1.9, { facing: 1, walk: 0, jumping: false }); })();
                             }
                           }}
                           width={90} height={100}
@@ -2079,11 +2087,11 @@
 })();
 /* Aviso de novedades: sale una sola vez en cada dispositivo */
 (function(){
-  var K='animales-novedad',ID='2026-12-30-capitulin';
+  var K='animales-novedad',ID='2026-12-30-trajes';
   try{if(localStorage.getItem(K)===ID)return;}catch(e){return;}
   function ver(){var d=document.createElement('div');d.setAttribute('role','status');
   d.style.cssText='position:fixed;left:50%;top:14px;transform:translateX(-50%);z-index:100000;width:max-content;max-width:calc(100% - 28px);background:#fff8e6;color:#222;border:2px solid #333;border-radius:14px;padding:10px 14px;font:14px/1.35 Arial,sans-serif;display:flex;gap:12px;align-items:center;box-shadow:0 8px 22px rgba(0,0,0,.35)';
-  d.innerHTML='<span><b>Novedad:</b> Capitulín estrena aspecto.</span><button type="button" style="border:0;background:#ffb400;color:#222;font:bold 14px Arial;border-radius:9px;padding:6px 12px;cursor:pointer">Vale</button>';
+  d.innerHTML='<span><b>Novedad:</b> tres trajes nuevos en la tienda: Estrella, Galáctico y Campeón.</span><button type="button" style="border:0;background:#ffb400;color:#222;font:bold 14px Arial;border-radius:9px;padding:6px 12px;cursor:pointer">Vale</button>';
   function fuera(){try{localStorage.setItem(K,ID);}catch(e){}d.remove();}
   d.querySelector('button').onclick=fuera;setTimeout(fuera,9000);document.body.appendChild(d);}
   if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',ver);else ver();
