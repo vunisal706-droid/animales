@@ -280,8 +280,18 @@
 
         // ============ Personaje: Capitulín estilo cartoon ============
         // Dibujado alrededor del origen; ocupa aprox -16..16 en X, -20..36 en Y
+        const CAPI3 = { ok: false, im: new Image() };
+        CAPI3.im.onload = () => { CAPI3.ok = true; document.querySelectorAll('canvas').forEach(c => c._capi && c._capi()); };
+        CAPI3.im.src = 'img/capi.webp?v=1';
+        let capiPaso = 0, capiQuieto = 0;
         const drawCharacter = (ctx, x, y, costume, scale = 1, opts = {}) => {
           const { facing = 1, walk = 0, jumping = false } = opts;
+          if (costume === 'default' && CAPI3.ok) {
+            const t = Date.now(); if (walk !== capiPaso) capiQuieto = t; capiPaso = walk;
+            const f = jumping ? 10 : walk && t - capiQuieto < 90 ? 2 + Math.floor(walk / 0.7) % 8 : (t % 3600 < 140 ? 1 : 0), k = scale * 62 / 280;
+            ctx.save(); ctx.translate(x, y + 36 * scale); ctx.scale(facing, 1);
+            ctx.drawImage(CAPI3.im, f * 200, 0, 200, 304, -96 * k, -298 * k, 200 * k, 304 * k); ctx.restore(); return;
+          }
           ctx.save();
           ctx.translate(x, y);
           ctx.scale(scale * facing, scale);
@@ -1545,11 +1555,10 @@
                   ref={el => {
                     if (el) {
                       const c = el.getContext('2d');
-                      c.clearRect(0, 0, 140, 130);
-                      drawCharacter(c, 70, 55, 'default', 3, { facing: 1, walk: 0, jumping: false });
+                      (el._capi = () => { c.clearRect(0, 0, 140, 190); drawCharacter(c, 70, 78, 'default', 3, { facing: 1, walk: 0, jumping: false }); })();
                     }
                   }}
-                  width={140} height={130}
+                  width={140} height={190}
                   className="anim-bounce"
                   style={{ marginBottom: '10px' }}
                   aria-label="Capitulín"
@@ -1726,8 +1735,7 @@
                           ref={el => {
                             if (el) {
                               const c = el.getContext('2d');
-                              c.clearRect(0, 0, 90, 100);
-                              drawCharacter(c, 45, 40, costume.id, 1.9, { facing: 1, walk: 0, jumping: false });
+                              (el._capi = () => { c.clearRect(0, 0, 90, 100); const d = costume.id === 'default'; drawCharacter(c, 45, d ? 44 : 40, costume.id, d ? 1.5 : 1.9, { facing: 1, walk: 0, jumping: false }); })();
                             }
                           }}
                           width={90} height={100}
@@ -2071,11 +2079,11 @@
 })();
 /* Aviso de novedades: sale una sola vez en cada dispositivo */
 (function(){
-  var K='animales-novedad',ID='2026-11-30-pizarra';
+  var K='animales-novedad',ID='2026-12-30-capitulin';
   try{if(localStorage.getItem(K)===ID)return;}catch(e){return;}
   function ver(){var d=document.createElement('div');d.setAttribute('role','status');
   d.style.cssText='position:fixed;left:50%;top:14px;transform:translateX(-50%);z-index:100000;width:max-content;max-width:calc(100% - 28px);background:#fff8e6;color:#222;border:2px solid #333;border-radius:14px;padding:10px 14px;font:14px/1.35 Arial,sans-serif;display:flex;gap:12px;align-items:center;box-shadow:0 8px 22px rgba(0,0,0,.35)';
-  d.innerHTML='<span><b>Novedad:</b> en la pizarra digital, pulsa 🎮 (abajo a la derecha) para ver los controles.</span><button type="button" style="border:0;background:#ffb400;color:#222;font:bold 14px Arial;border-radius:9px;padding:6px 12px;cursor:pointer">Vale</button>';
+  d.innerHTML='<span><b>Novedad:</b> Capitulín estrena aspecto.</span><button type="button" style="border:0;background:#ffb400;color:#222;font:bold 14px Arial;border-radius:9px;padding:6px 12px;cursor:pointer">Vale</button>';
   function fuera(){try{localStorage.setItem(K,ID);}catch(e){}d.remove();}
   d.querySelector('button').onclick=fuera;setTimeout(fuera,9000);document.body.appendChild(d);}
   if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',ver);else ver();
