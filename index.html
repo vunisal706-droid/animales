@@ -282,7 +282,7 @@
         // Dibujado alrededor del origen; ocupa aprox -16..16 en X, -20..36 en Y
         // Capitulín y sus trajes: una hoja de imágenes por traje
         const CAPI3 = {};
-        [['default', 'capi'], ['estrella', 'capi-estrella'], ['galactico', 'capi-galactico'], ['campeon', 'capi-campeon'], ['peto', 'capi-peto'], ['verde', 'capi-verde']].forEach(([id, f]) => {
+        [['default', 'capi'], ['estrella', 'capi-estrella'], ['galactico', 'capi-galactico'], ['campeon', 'capi-campeon'], ['peto', 'capi-peto'], ['verde', 'capi-verde'], ['explorador', 'capi-explorador']].forEach(([id, f]) => {
           const h = CAPI3[id] = { ok: false, im: new Image() };
           h.im.onload = () => { h.ok = true; document.querySelectorAll('canvas').forEach(c => c._capi && c._capi()); };
           h.im.src = `img/${f}.webp?v=1`;
@@ -1151,6 +1151,7 @@
             { id: 'campeon',    name: 'Campeón',         price: 5 },
             { id: 'peto',       name: 'Manitas',         price: 5 },
             { id: 'verde',      name: 'Forzudo Verde',   price: 5 },
+            { id: 'explorador', name: 'Explorador',      price: 5 },
             { id: 'superman',   name: 'Superman',        price: 5 },
             { id: 'spiderman',  name: 'Spiderman',       price: 5 },
             { id: 'thor',       name: 'Thor',            price: 5 },
@@ -2085,11 +2086,11 @@
 })();
 /* Aviso de novedades: sale una sola vez en cada dispositivo */
 (function(){
-  var K='animales-novedad',ID='2026-12-30-trajes5';
+  var K='animales-novedad',ID='2026-12-30-trajes6';
   try{if(localStorage.getItem(K)===ID)return;}catch(e){return;}
   function ver(){var d=document.createElement('div');d.setAttribute('role','status');
   d.style.cssText='position:fixed;left:50%;top:14px;transform:translateX(-50%);z-index:100000;width:max-content;max-width:calc(100% - 28px);background:#fff8e6;color:#222;border:2px solid #333;border-radius:14px;padding:10px 14px;font:14px/1.35 Arial,sans-serif;display:flex;gap:12px;align-items:center;box-shadow:0 8px 22px rgba(0,0,0,.35)';
-  d.innerHTML='<span><b>Novedad:</b> cinco trajes nuevos en la tienda: Estrella, Galáctico, Campeón, Manitas y Forzudo Verde.</span><button type="button" style="border:0;background:#ffb400;color:#222;font:bold 14px Arial;border-radius:9px;padding:6px 12px;cursor:pointer">Vale</button>';
+  d.innerHTML='<span><b>Novedad:</b> seis trajes nuevos de Capitulín en la tienda.</span><button type="button" style="border:0;background:#ffb400;color:#222;font:bold 14px Arial;border-radius:9px;padding:6px 12px;cursor:pointer">Vale</button>';
   function fuera(){try{localStorage.setItem(K,ID);}catch(e){}d.remove();}
   d.querySelector('button').onclick=fuera;setTimeout(fuera,9000);document.body.appendChild(d);}
   if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',ver);else ver();
