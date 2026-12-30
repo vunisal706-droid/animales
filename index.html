@@ -282,12 +282,13 @@
         // Dibujado alrededor del origen; ocupa aprox -16..16 en X, -20..36 en Y
         // Capitulín y sus trajes: una hoja de imágenes por traje
         const CAPI3 = {};
-        [['default', 'capi'], ['estrella', 'capi-estrella'], ['galactico', 'capi-galactico'], ['campeon', 'capi-campeon'], ['peto', 'capi-peto'], ['verde', 'capi-verde'], ['explorador', 'capi-explorador']].forEach(([id, f]) => {
+        [['default', 'capi'], ['estrella', 'capi-estrella'], ['galactico', 'capi-galactico'], ['campeon', 'capi-campeon'], ['peto', 'capi-peto'], ['verde', 'capi-verde'], ['explorador', 'capi-explorador'], ['ninja', 'capi-ninja']].forEach(([id, f]) => {
           const h = CAPI3[id] = { ok: false, im: new Image() };
           h.im.onload = () => { h.ok = true; document.querySelectorAll('canvas').forEach(c => c._capi && c._capi()); };
           h.im.src = `img/${f}.webp?v=1`;
         });
-        let capiPaso = 0, capiQuieto = 0;
+        let capiPaso = 0, capiQuieto = 0, capiSalto = 0;
+        const SIN_GIROS = window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches;
         const drawCharacter = (ctx, x, y, costume, scale = 1, opts = {}) => {
           const { facing = 1, walk = 0, jumping = false } = opts;
           const hoja = CAPI3[costume];
@@ -295,6 +296,12 @@
             const t = Date.now(); if (walk !== capiPaso) capiQuieto = t; capiPaso = walk;
             const f = jumping ? 10 : walk && t - capiQuieto < 90 ? 2 + Math.floor(walk / 0.7) % 8 : (t % 3600 < 140 ? 1 : 0), k = scale * 62 / 280;
             ctx.save(); ctx.translate(x, y + 36 * scale); ctx.scale(facing, 1);
+            // El ninja da una voltereta en cada salto
+            if (!jumping) capiSalto = 0; else if (!capiSalto) capiSalto = t;
+            if (jumping && costume === 'ninja' && !SIN_GIROS) {
+              const u = Math.min(1, (t - capiSalto) / 560), g = u * u * (3 - 2 * u);
+              ctx.translate(0, -32 * scale); ctx.rotate(g * Math.PI * 2); ctx.translate(0, 32 * scale);
+            }
             ctx.drawImage(hoja.im, f * 200, 0, 200, 304, -96 * k, -298 * k, 200 * k, 304 * k); ctx.restore(); return;
           }
           ctx.save();
@@ -306,12 +313,9 @@
           // Configuración por traje
           const C = {
             default:   { body: '#e11d48', bodyD: '#9f1239', skin: '#fcd9b8', hair: '#3d2817', pants: '#1d4ed8', cape: null, mask: null, chest: null, helmet: null },
-            superman:  { body: '#1d4ed8', bodyD: '#1e3a8a', skin: '#fcd9b8', hair: '#1c1917', pants: '#dc2626', cape: '#dc2626', mask: null, chest: '#fbbf24', helmet: null },
             batman:    { body: '#374151', bodyD: '#1f2937', skin: '#fcd9b8', hair: null, pants: '#111827', cape: '#111827', mask: 'bat', chest: '#fbbf24', helmet: null },
-            spiderman: { body: '#dc2626', bodyD: '#991b1b', skin: '#dc2626', hair: null, pants: '#1d4ed8', cape: null, mask: 'spider', chest: '#111827', helmet: null },
             thor:      { body: '#334155', bodyD: '#1e293b', skin: '#fcd9b8', hair: '#fbbf24', pants: '#475569', cape: '#dc2626', mask: null, chest: '#cbd5e1', helmet: null, hammer: true },
             ironman:   { body: '#dc2626', bodyD: '#991b1b', skin: '#dc2626', hair: null, pants: '#dc2626', cape: null, mask: 'iron', chest: '#38bdf8', helmet: '#fbbf24' },
-            capamerica:{ body: '#1d4ed8', bodyD: '#1e3a8a', skin: '#fcd9b8', hair: null, pants: '#1d4ed8', cape: null, mask: 'capamerica', chest: '#f8fafc', helmet: null, shield: true },
             flash:     { body: '#dc2626', bodyD: '#991b1b', skin: '#dc2626', hair: null, pants: '#b91c1c', cape: null, mask: 'flash', chest: '#fbbf24', helmet: null },
             luigi:     { body: '#16a34a', bodyD: '#15803d', skin: '#fcd9b8', hair: '#3d2817', pants: '#1d4ed8', cape: null, mask: null, chest: null, helmet: null, cap: true, capColor: '#16a34a', capLetter: 'L' },
             pikachu:   { body: '#facc15', bodyD: '#eab308', skin: '#facc15', hair: null, pants: '#facc15', cape: null, mask: 'pikachu', chest: null, helmet: null },
@@ -1152,12 +1156,10 @@
             { id: 'peto',       name: 'Manitas',         price: 5 },
             { id: 'verde',      name: 'Forzudo Verde',   price: 5 },
             { id: 'explorador', name: 'Explorador',      price: 5 },
-            { id: 'superman',   name: 'Superman',        price: 5 },
-            { id: 'spiderman',  name: 'Spiderman',       price: 5 },
+            { id: 'ninja',      name: 'Ninja',           price: 5 },
             { id: 'thor',       name: 'Thor',            price: 5 },
             { id: 'batman',     name: 'Batman',          price: 5 },
             { id: 'ironman',    name: 'Iron Man',        price: 5 },
-            { id: 'capamerica', name: 'Capitán América', price: 5 },
             { id: 'flash',      name: 'Flash',           price: 5 },
             { id: 'luigi',      name: 'Luigi',           price: 5 },
             { id: 'pikachu',    name: 'Pikachu',         price: 5 },
@@ -2086,11 +2088,11 @@
 })();
 /* Aviso de novedades: sale una sola vez en cada dispositivo */
 (function(){
-  var K='animales-novedad',ID='2026-12-30-trajes6';
+  var K='animales-novedad',ID='2026-12-30-ninja';
   try{if(localStorage.getItem(K)===ID)return;}catch(e){return;}
   function ver(){var d=document.createElement('div');d.setAttribute('role','status');
   d.style.cssText='position:fixed;left:50%;top:14px;transform:translateX(-50%);z-index:100000;width:max-content;max-width:calc(100% - 28px);background:#fff8e6;color:#222;border:2px solid #333;border-radius:14px;padding:10px 14px;font:14px/1.35 Arial,sans-serif;display:flex;gap:12px;align-items:center;box-shadow:0 8px 22px rgba(0,0,0,.35)';
-  d.innerHTML='<span><b>Novedad:</b> seis trajes nuevos de Capitulín en la tienda.</span><button type="button" style="border:0;background:#ffb400;color:#222;font:bold 14px Arial;border-radius:9px;padding:6px 12px;cursor:pointer">Vale</button>';
+  d.innerHTML='<span><b>Novedad:</b> siete trajes nuevos en la tienda. ¡El ninja da volteretas!</span><button type="button" style="border:0;background:#ffb400;color:#222;font:bold 14px Arial;border-radius:9px;padding:6px 12px;cursor:pointer">Vale</button>';
   function fuera(){try{localStorage.setItem(K,ID);}catch(e){}d.remove();}
   d.querySelector('button').onclick=fuera;setTimeout(fuera,9000);document.body.appendChild(d);}
   if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',ver);else ver();
